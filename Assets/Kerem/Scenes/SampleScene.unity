@@ -204,7 +204,6 @@ GameObject:
   m_Component:
   - component: {fileID: 372498231}
   - component: {fileID: 372498230}
-  - component: {fileID: 372498233}
   - component: {fileID: 372498235}
   - component: {fileID: 372498234}
   - component: {fileID: 372498237}
@@ -291,20 +290,6 @@ Transform:
   - {fileID: 1769002303}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &372498233
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 372498228}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63869fb9ba5f93c40ad6e18560bab8b8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler
-  _sprintKey: 304
-  _rollKey: 32
 --- !u!70 &372498234
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -398,8 +383,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63869fb9ba5f93c40ad6e18560bab8b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler
-  _sprintKey: 304
-  _rollKey: 32
+  _moveAction: {fileID: 5899013244951857450, guid: 5df4cbdc7397a7748916bfcc8f854670, type: 3}
+  _sprintAction: {fileID: 1781766361021875284, guid: 5df4cbdc7397a7748916bfcc8f854670, type: 3}
+  _rollAction: {fileID: -3156665123470875977, guid: 5df4cbdc7397a7748916bfcc8f854670, type: 3}
 --- !u!1 &419769144
 GameObject:
   m_ObjectHideFlags: 0

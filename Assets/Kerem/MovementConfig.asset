@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 312b2ba80684755489a6071f15a48286, type: 3}
   m_Name: MovementConfig
   m_EditorClassIdentifier: Assembly-CSharp::MovementConfig
-  _walkSpeed: 5.5
-  _sprintSpeed: 9
-  _rollSpeed: 13
+  _walkSpeed: 4
+  _sprintSpeed: 8
+  _rollSpeed: 14
   _rollDuration: 0.35
   _rollCooldown: 0.6
   _canRollInAir: 1

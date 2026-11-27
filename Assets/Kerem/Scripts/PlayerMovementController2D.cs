@@ -130,8 +130,6 @@ public class PlayerMovementController2D : MonoBehaviour
         float targetSpeed = _input.IsSprintHeld
             ? _config.SprintSpeed
             : _config.WalkSpeed;
-
-        // Not: Unity 2022 ve öncesinde _rb.linearVelocity yerine _rb.velocity kullan.
         _rb.linearVelocity = new Vector2(_input.MoveX * targetSpeed, _rb.linearVelocity.y);
     }
 
