@@ -12,7 +12,7 @@ public class KarakterHareketAnimasyon : MonoBehaviour
 
     private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
     private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
-    static readonly int IsHitHash = Animator.StringToHash("IsHit");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
 
     void Awake()
     {
@@ -48,7 +48,9 @@ public class KarakterHareketAnimasyon : MonoBehaviour
         animator.SetBool(IsWalkingHash, hareketEdiyor);
         animator.SetBool(IsRunningHash, hareketEdiyor && kosmaTusuBasili);
 
-        bool hitTusuBasildi = hitAction.action.WasPressedThisFrame();
-        animator.SetBool(IsHitHash, hitTusuBasildi);
+        if (hitAction.action.WasPressedThisFrame())
+        {
+            animator.SetTrigger(HitHash);
+        }
     }
 }

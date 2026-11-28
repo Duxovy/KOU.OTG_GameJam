@@ -470,9 +470,11 @@ GameObject:
   m_Component:
   - component: {fileID: 478778212}
   - component: {fileID: 478778211}
-  - component: {fileID: 478778209}
   - component: {fileID: 478778213}
   - component: {fileID: 478778214}
+  - component: {fileID: 478778215}
+  - component: {fileID: 478778216}
+  - component: {fileID: 478778217}
   m_Layer: 7
   m_Name: Enemy
   m_TagString: Untagged
@@ -480,22 +482,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &478778209
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 478778208}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c1db499a1f511a4ca7cd8c886546ea5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DusmanBasit
-  hareketHizi: 4
-  maksimumCan: 100
-  takipMenzili: 10
-  durmaMesafesi: 0
 --- !u!212 &478778211
 SpriteRenderer:
   serializedVersion: 2
@@ -545,8 +531,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
-  m_Color: {r: 0.6528301, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 407907198125173640, guid: fb254775d7d19b6418a01898e7f20328, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -563,13 +549,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 478778208}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.13, y: 0.89, z: 0}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 2.13, y: 0.88, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!70 &478778213
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -623,7 +609,7 @@ Rigidbody2D:
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 1
-  m_Material: {fileID: 6200000, guid: 459278f705a0aa849b6b8777fc3606d0, type: 2}
+  m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -634,6 +620,64 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &478778215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478778208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13a36952147276e449d8fc06b429ad89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DusmanAI
+  algilamaMesafesi: 50
+  oyuncu: {fileID: 372498231}
+  saldiriMenzili: 2
+  saldiriHasari: 10
+  saldiriAraligi: 2
+  oyuncuyuTakipEt: 0
+  takipHizi: 2
+  kontrolHizi: 4
+--- !u!114 &478778216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478778208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dede82c8d69a18e4d90f37e58c19e3e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBase
+  hareketHizi: 4
+  maksimumCan: 100
+  takipMenzili: 10
+  durmaMesafesi: 1.2
+--- !u!95 &478778217
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478778208}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: bed8472add2a21b42b3b4b8df9aa7043, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &493684055
 GameObject:
   m_ObjectHideFlags: 0
@@ -1281,6 +1325,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HookPoint
   landingPoint: {fileID: 1708769271}
   uiOffset: {x: 0, y: 0.8}
+--- !u!1 &1557691233 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4779369900318489754, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+  m_PrefabInstance: {fileID: 4165982843930931442}
+  m_PrefabAsset: {fileID: 0}
+--- !u!50 &1557691242 stripped
+Rigidbody2D:
+  m_CorrespondingSourceObject: {fileID: 4195038837511492234, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+  m_PrefabInstance: {fileID: 4165982843930931442}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1557691244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1557691233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a537560be07fce442a3911f6bd11db74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KarakterBase
+  temelCan: 100
+  canCarpani: 1
+  canBariSlider: {fileID: 0}
+--- !u!114 &1557691245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1557691233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4ed7f025367b8a4a801d7bbf29f2b63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyControl
+  oyuncu: {fileID: 372498231}
+  oyuncuCan: {fileID: 1557691244}
+  oyuncuHareketScripti: {fileID: 0}
+  oyuncuRb: {fileID: 1557691242}
+  maxKontrolSuresi: 4
+  saniyeBasinaHasarYuzdesi: 20
+  hasarAraligi: 0.25
+  tusIleBaglan: 1
+  baglanTusu: 19
+  baglantiMenzili: 8
+  dusmanTagi: 
+  eksikBilesenleriOtomatikEkle: 1
 --- !u!1 &1708769270
 GameObject:
   m_ObjectHideFlags: 0
@@ -1592,6 +1685,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 435656697574813959, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 435656697574813959, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 435656697574813959, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 435656697574813959, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1989149641660025582, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.35
@@ -1632,10 +1741,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2489544047863659354, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: saldiriBeklemeSuresi
+      value: 0.86
+      objectReference: {fileID: 0}
     - target: {fileID: 4779369900318489754, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
       propertyPath: m_Name
       value: Character
       objectReference: {fileID: 0}
+    - target: {fileID: 4779369900318489754, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5976953812493515704, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      propertyPath: hitAction
+      value: 
+      objectReference: {fileID: 8739093163262987049, guid: 5df4cbdc7397a7748916bfcc8f854670, type: 3}
     - target: {fileID: 6789046543878261358, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
       propertyPath: hookTip
       value: 
@@ -1647,7 +1768,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4779369900318489754, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1557691244}
+    - targetCorrespondingSourceObject: {fileID: 4779369900318489754, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1557691245}
   m_SourcePrefab: {fileID: 100100000, guid: 82549233a73886847b83daf00db6ebcf, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
