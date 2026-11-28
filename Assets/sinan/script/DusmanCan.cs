@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class EnemyBase : MonoBehaviour
+public class DusmanCan : MonoBehaviour
 {
     public float maksimumCan = 100f;
     private float mevcutCan;
