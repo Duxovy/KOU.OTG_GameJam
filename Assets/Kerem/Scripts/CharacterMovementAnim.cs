@@ -8,9 +8,11 @@ public class KarakterHareketAnimasyon : MonoBehaviour
     [Header("Input Actions")]
     [SerializeField] private InputActionReference moveAction;
     [SerializeField] private InputActionReference sprintAction;
+    [SerializeField] private InputActionReference hitAction;
 
     private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
     private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
 
     void Awake()
     {
@@ -21,26 +23,34 @@ public class KarakterHareketAnimasyon : MonoBehaviour
     {
         moveAction?.action.Enable();
         sprintAction?.action.Enable();
+        hitAction?.action.Enable();
     }
 
     void OnDisable()
     {
         moveAction?.action.Disable();
         sprintAction?.action.Disable();
+        hitAction?.action.Disable();
     }
 
     void Update()
     {
-        if (moveAction == null || sprintAction == null) return;
+        if (moveAction == null || sprintAction == null || hitAction == null) return;
 
         // Hareket girdisini oku (WASD, ok tuþlarý veya gamepad analog)
         Vector2 hareketGirdisi = moveAction.action.ReadValue<Vector2>();
         bool hareketEdiyor = hareketGirdisi.sqrMagnitude > 0.01f;
+        
 
         // Koþma (Sprint) tuþu basýlý tutuluyor mu kontrol et
         bool kosmaTusuBasili = sprintAction.action.IsPressed();
 
         animator.SetBool(IsWalkingHash, hareketEdiyor);
         animator.SetBool(IsRunningHash, hareketEdiyor && kosmaTusuBasili);
+
+        if (hitAction.action.WasPressedThisFrame())
+        {
+            animator.SetTrigger(HitHash);
+        }
     }
 }
