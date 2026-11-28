@@ -5,19 +5,27 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D), typeof(LineRenderer))]
 public class PlayerHook2D : MonoBehaviour
 {
-    [Header("Kontrol Kilidi")]
-    [Tooltip("Kanca sýrasýnda devre dýþý kalacak hareket scriptlerini (örn. PlayerMovementController) buraya sürükle.")]
-    [SerializeField] private MonoBehaviour[] scriptsToDisableDuringHook;
-
     [Header("Input (Yeni Input Sistemi)")]
     [SerializeField] private InputActionReference hookAction;
+
+    [Header("Kontrol Kilidi ve Yön")]
+    [Tooltip("Kanca sýrasýnda devre dýþý kalacak hareket scriptlerini buraya sürükle.")]
+    [SerializeField] private MonoBehaviour[] scriptsToDisableDuringHook;
+    [Tooltip("Karakterin yönünü SpriteRenderer.flipX ile çeviriyorsan karakterin SpriteRenderer'ýný buraya ata. Scale.x ile çeviriyorsan boþ býrakabilirsin.")]
+    [SerializeField] private SpriteRenderer characterSprite;
 
     [Header("Algýlama ve UI")]
     [SerializeField] private float detectionRadius = 8f;
     [SerializeField] private LayerMask hookPointLayer;
-    [SerializeField] private LayerMask obstacleLayer; // Duvar arkasýndan tutunmayý engellemek için
-    [SerializeField] private GameObject hookUIIcon;   // World Space Canvas veya Sprite ikonu
-    [SerializeField] private Transform hookOrigin;    // Ýpin çýkacaðý nokta (karakterin eli/omzu)
+    [SerializeField] private LayerMask obstacleLayer;
+    [SerializeField] private GameObject hookUIIcon;
+    [SerializeField] private Transform hookOrigin;
+
+    [Header("Kanca Ucu Görseli")]
+    [Tooltip("Zincirin ucuna takýlacak kanca Sprite objesi (Character'ýn alt objesi OLMAMALI).")]
+    [SerializeField] private Transform hookTip;
+    [Tooltip("Kanca görseli varsayýlan olarak SAÐA bakýyorsa 0, YUKARI bakýyorsa -90, SOLA bakýyorsa 180 gir.")]
+    [SerializeField] private float hookTipAngleOffset = 0f;
 
     [Header("Zamanlama ve Animasyon Uyumu")]
     [Tooltip("Tuþa bastýktan sonra karakterin harekete geçmeden önce bekleyeceði süre (sn).")]
@@ -41,7 +49,6 @@ public class PlayerHook2D : MonoBehaviour
     private HookPoint currentTarget;
     private float originalGravityScale;
 
-    // Mevcut hareket scriptinin kanca sýrasýnda çakýþmamasý için bu özelliði kontrol et
     public bool IsHooking { get; private set; }
 
     private void Awake()
@@ -50,9 +57,12 @@ public class PlayerHook2D : MonoBehaviour
         lr = GetComponent<LineRenderer>();
 
         if (hookOrigin == null) hookOrigin = transform;
+        if (characterSprite == null) characterSprite = GetComponent<SpriteRenderer>();
+
         lr.positionCount = 0;
 
         if (hookUIIcon != null) hookUIIcon.SetActive(false);
+        if (hookTip != null) hookTip.gameObject.SetActive(false);
     }
 
     private void OnEnable()
@@ -71,13 +81,10 @@ public class PlayerHook2D : MonoBehaviour
             hookAction.action.performed -= OnHookInput;
         }
 
-        if (hookAction != null)
-        {
-            hookAction.action.performed -= OnHookInput;
-        }
-
         if (IsHooking)
         {
+            lr.positionCount = 0;
+            if (hookTip != null) hookTip.gameObject.SetActive(false);
             SetMovementScriptsEnabled(true);
             IsHooking = false;
         }
@@ -91,18 +98,61 @@ public class PlayerHook2D : MonoBehaviour
         UpdateUIIcon();
     }
 
+    private void SetMovementScriptsEnabled(bool isEnabled)
+    {
+        if (scriptsToDisableDuringHook == null) return;
+
+        foreach (MonoBehaviour script in scriptsToDisableDuringHook)
+        {
+            if (script != null) script.enabled = isEnabled;
+        }
+    }
+
+    private float GetFacingDirection()
+    {
+        float dir = Mathf.Sign(transform.localScale.x);
+        if (characterSprite != null && characterSprite.flipX)
+        {
+            dir = -dir;
+        }
+        return dir;
+    }
+
+    private void UpdateHookVisuals(Vector2 origin, Vector2 tipPos, Vector2 aimTarget)
+    {
+        // 0 noktasý uçta olduðundan zincir halkalarý kanca ucuyla birlikte ilerler ve duvara sabitlenir
+        lr.SetPosition(0, tipPos);
+        lr.SetPosition(1, origin);
+
+        if (hookTip != null)
+        {
+            hookTip.position = tipPos;
+
+            Vector2 dir = aimTarget - origin;
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                hookTip.rotation = Quaternion.Euler(0f, 0f, angle + hookTipAngleOffset);
+            }
+        }
+    }
+
     private void FindClosestHookPoint()
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, detectionRadius, hookPointLayer);
 
         HookPoint bestTarget = null;
         float closestDistSqr = float.MaxValue;
+        float facingDir = GetFacingDirection();
 
         foreach (Collider2D hit in hits)
         {
             if (!hit.TryGetComponent(out HookPoint point)) continue;
 
-            // Arada katý duvar varsa bu noktayý geç (obstacleLayer boþ býrakýlýrsa kontrol edilmez)
+            // Karakterin baktýðý yön ile HookPoint ters taraftaysa (arkasý dönükse) atla
+            float deltaX = point.HookPosition.x - transform.position.x;
+            if (deltaX * facingDir < 0f) continue;
+
             if (obstacleLayer.value != 0)
             {
                 RaycastHit2D wallHit = Physics2D.Linecast(hookOrigin.position, point.HookPosition, obstacleLayer);
@@ -145,35 +195,35 @@ public class PlayerHook2D : MonoBehaviour
     private IEnumerator HookRoutine(HookPoint target)
     {
         IsHooking = true;
-        SetMovementScriptsEnabled(false); // Kontrolleri kapat
+        SetMovementScriptsEnabled(false);
         if (hookUIIcon != null) hookUIIcon.SetActive(false);
 
         originalGravityScale = rb.gravityScale;
         Vector2 startPos = rb.position;
         Vector2 hookPos = target.HookPosition;
 
-        // Geliþ yönünü baþlangýçta kaydet (saða mý sola mý çýkacaðýný belirler)
         float approachDirX = Mathf.Sign(hookPos.x - startPos.x);
         if (Mathf.Approximately(approachDirX, 0f))
-            approachDirX = Mathf.Sign(transform.localScale.x);
+            approachDirX = GetFacingDirection();
 
         // --- 1. AÞAMA: DELAY (Kanca Fýrlatma / Animasyon Bekleme) ---
         if (freezePlayerDuringDelay)
         {
             rb.gravityScale = 0f;
-            rb.linearVelocity = Vector2.zero; // Unity 2022 ve öncesi için: rb.velocity
+            rb.linearVelocity = Vector2.zero;
         }
 
         lr.positionCount = 2;
+        if (hookTip != null) hookTip.gameObject.SetActive(true);
+
         float delayElapsed = 0f;
         while (delayElapsed < hookLaunchDelay)
         {
             delayElapsed += Time.deltaTime;
             float t = hookLaunchDelay > 0f ? Mathf.Clamp01(delayElapsed / hookLaunchDelay) : 1f;
 
-            // Geçici görsel geri bildirim: Ýp delay süresince hedefe uzanýr
-            lr.SetPosition(0, hookOrigin.position);
-            lr.SetPosition(1, Vector2.Lerp(hookOrigin.position, hookPos, t));
+            Vector2 currentTipPos = Vector2.Lerp(hookOrigin.position, hookPos, t);
+            UpdateHookVisuals(hookOrigin.position, currentTipPos, hookPos);
             yield return null;
         }
 
@@ -181,7 +231,6 @@ public class PlayerHook2D : MonoBehaviour
         rb.gravityScale = 0f;
         Vector2 pullTarget = hookPos + Vector2.up * climbClearanceY;
 
-        // Mesafeye baðlý maksimum güvenlik süresi (engele takýlýrsa sonsuz döngü olmasýn)
         float initialDistance = Vector2.Distance(rb.position, pullTarget);
         float maxPullDuration = (initialDistance / Mathf.Max(pullSpeed, 0.1f)) + 0.5f;
         float pullElapsed = 0f;
@@ -194,18 +243,15 @@ public class PlayerHook2D : MonoBehaviour
             if (remainingDist <= arrivalThreshold)
                 break;
 
-            // Karakter ve HookPoint arasýndaki güncel açý doðrultusunda hýz uygula
             rb.linearVelocity = toTarget.normalized * pullSpeed;
-
-            lr.SetPosition(0, hookOrigin.position);
-            lr.SetPosition(1, hookPos);
+            UpdateHookVisuals(hookOrigin.position, hookPos, hookPos);
 
             pullElapsed += Time.fixedDeltaTime;
             yield return new WaitForFixedUpdate();
         }
 
-        // Ýpi býrak (artýk yükselme bitti, platformun üzerine geçiliyor)
         lr.positionCount = 0;
+        if (hookTip != null) hookTip.gameObject.SetActive(false);
 
         // --- 3. AÞAMA: PLATFORMUN ÜZERÝNE ÇIKMA (SAÐA / SOLA ÝLERLEME) ---
         Vector2 mountTarget = target.LandingPoint != null
@@ -239,14 +285,5 @@ public class PlayerHook2D : MonoBehaviour
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, detectionRadius);
-    }
-    private void SetMovementScriptsEnabled(bool isEnabled)
-    {
-        if (scriptsToDisableDuringHook == null) return;
-
-        foreach (MonoBehaviour script in scriptsToDisableDuringHook)
-        {
-            if (script != null) script.enabled = isEnabled;
-        }
     }
 }
