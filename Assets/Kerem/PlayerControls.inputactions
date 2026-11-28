@@ -37,7 +37,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "Attack",
+                    "name": "Hit",
                     "type": "Button",
                     "id": "9fc71a9e-62d3-4899-abc4-50689ed8fe6a",
                     "expectedControlType": "",
@@ -87,7 +87,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Attack",
+                    "action": "Hit",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
