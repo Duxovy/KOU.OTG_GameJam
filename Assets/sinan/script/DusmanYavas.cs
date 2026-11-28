@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class DusmanYavas : EnemyBase
 {
-    protected override void Start()
+    protected override void Awake()
     {
-        // Temel hızın %75'i olarak ayarla (Örn: 4 * 0.75 = 3)
-        hareketHizi = hareketHizi * 0.75f;
+        base.Awake();
 
-        // Üst sınıftaki (EnemyBase) Start işlemlerini (can ve oyuncu bulma) çalıştır
-        base.Start();
+        hizCarpani = 0.75f;  // Standart düşmanın %75'i kadar hız
+        canCarpani = 1.5f;   // Standart taban canın %150'si (Tank yapı)
+        hasarCarpani = 1.5f; // Standart saldırı hasarının %150'si
     }
 }

@@ -1,75 +1,92 @@
 using UnityEngine;
 
-public class EnemyBase : MonoBehaviour
+public class EnemyBase : KarakterBase
 {
-    [Header("Temel Özellikler")]
-    public float hareketHizi = 4f;
-    public float maksimumCan = 100f;
+    [Header("Yapay Zeka ve Takip")]
     public float takipMenzili = 10f;
     public float durmaMesafesi = 1.2f;
 
-    protected float mevcutCan;
+    [Header("Saldırı Ayarları (Ortak Hız)")]
+    public float temelSaldiriHasari = 20f;
+    public float saldiriAraligi = 1.5f;
+    public float saldiriMenzili = 1.5f;
+
+    protected float hizCarpani = 1f;
+    protected float hasarCarpani = 1f;
+
     protected Transform oyuncu;
-    protected Rigidbody2D rb;
+    protected KarakterBase oyuncuKarakterBase;
+    private float sonrakiSaldiriZamani = 0f;
+    private float aktifHasar;
+
+    [HideInInspector] public bool oyuncuKontrolunde = false;
 
     protected virtual void Start()
     {
-        mevcutCan = maksimumCan;
-        rb = GetComponent<Rigidbody2D>();
-
-        // Sahnedeki "Player" etiketine (Tag) sahip objeyi otomatik bulur
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
             oyuncu = playerObj.transform;
+            oyuncuKarakterBase = playerObj.GetComponent<KarakterBase>();
+
+            if (oyuncuKarakterBase != null)
+            {
+                temelHiz = oyuncuKarakterBase.temelHiz;
+                temelCan = oyuncuKarakterBase.temelCan;
+            }
         }
+
+        aktifHiz = temelHiz * hizCarpani;
+        aktifHasar = temelSaldiriHasari * hasarCarpani;
+        CanDegerleriniHesapla();
     }
 
     protected virtual void FixedUpdate()
     {
-        if (oyuncu == null) return;
+        if (oyuncuKontrolunde || oyuncu == null) return;
 
         float mesafe = Vector2.Distance(transform.position, oyuncu.position);
 
         if (mesafe <= takipMenzili && mesafe > durmaMesafesi)
         {
-            HareketEt();
+            float yonX = Mathf.Sign(oyuncu.position.x - transform.position.x);
+            GirdiIleHareketEt(yonX, false);
         }
         else
         {
-            Dur();
+            GirdiIleHareketEt(0, false);
         }
-    }
 
-    // Alt sınıfların (miras alanların) değiştirebilmesi için 'virtual' tanımlıyoruz
-    protected virtual void HareketEt()
-    {
-        Vector2 yon = (oyuncu.position - transform.position).normalized;
-        rb.linearVelocity = new Vector2(yon.x * hareketHizi, rb.linearVelocity.y);
-
-        // Düşmanın yüzünü oyuncuya dönmesi
-        if (yon.x > 0)
-            transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-        else if (yon.x < 0)
-            transform.localScale = new Vector3(-Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-    }
-
-    protected virtual void Dur()
-    {
-        rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
-    }
-
-    public virtual void HasarAl(float miktar)
-    {
-        mevcutCan -= miktar;
-        if (mevcutCan <= 0)
+        if (mesafe <= saldiriMenzili && Time.time >= sonrakiSaldiriZamani)
         {
-            Ol();
+            Saldir();
+            sonrakiSaldiriZamani = Time.time + saldiriAraligi;
         }
     }
 
-    protected virtual void Ol()
+    protected virtual void Saldir()
     {
-        Destroy(gameObject);
+        float yonX = Mathf.Sign(oyuncu.position.x - transform.position.x);
+        YonuCevir(yonX);
+
+        if (anim != null)
+        {
+            anim.SetTrigger("Saldir");
+        }
+
+        if (oyuncuKarakterBase != null)
+        {
+            oyuncuKarakterBase.HasarAl(aktifHasar);
+        }
+    }
+
+    protected override void Ol()
+    {
+        if (oyuncuKontrolunde)
+        {
+            KarakterSwitchSistemi switchSistemi = FindFirstObjectByType<KarakterSwitchSistemi>();
+            if (switchSistemi != null) switchSistemi.AnaKaraktereDon();
+        }
+        base.Ol();
     }
 }

@@ -2,11 +2,12 @@ using UnityEngine;
 
 public class DusmanHizli : EnemyBase
 {
-    protected override void Start()
+    protected override void Awake()
     {
-        // Temel hızın %125'i olarak ayarla (Örn: 4 * 1.25 = 5)
-        hareketHizi = hareketHizi * 1.25f;
+        base.Awake();
 
-        base.Start();
+        hizCarpani = 1.25f;  // Standart düşmanın %125'i kadar hız
+        canCarpani = 0.6f;   // Standart taban canın %60'ı (Çevik ve kırılgan)
+        hasarCarpani = 0.6f; // Standart saldırı hasarının %60'ı
     }
 }
