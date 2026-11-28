@@ -1,11 +1,10 @@
 using System;
 using UnityEngine;
-using UnityEngine.LowLevel;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovementController2D : MonoBehaviour
 {
-    [Header("Baðýmlýlýklar")]
+    [Header("Bagimliliklar")]
     [SerializeField] private MovementConfig _config;
     [SerializeField] private Transform _groundCheckPoint;
     [SerializeField] private LayerMask _groundLayer;
@@ -13,7 +12,7 @@ public class PlayerMovementController2D : MonoBehaviour
     private Rigidbody2D _rb;
     private IPlayerInput _input;
 
-    private int _facingDirection = 1; // 1: Sað, -1: Sol
+    private int _facingDirection = 1; // 1: Sag, -1: Sol
     private int _rollDirection = 1;
     private float _rollTimer;
     private float _rollCooldownTimer;
